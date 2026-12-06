@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New entry' if mode == 'new' else 'Edit entry' }}{% endblock %}
+{% block content %}
+<div class="notebook">
+  <h1>{{ 'New entry' if mode == 'new' else 'Edit entry' }}</h1>
+  <form method="post" novalidate>
+      <!-- Protects diary entry creation and editing against cross-site request forgery. -->
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row">
+      <div class="grow">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" value="{{ form.title }}" required maxlength="120">
+      </div>
+      <div>
+        <label for="entry_date">Date</label>
+        <input id="entry_date" name="entry_date" type="date" value="{{ form.entry_date }}" required>
+      </div>
+    </div>
+
+    <label for="content">Dear Diary…</label>
+    <textarea id="content" name="content" class="lined" rows="16" maxlength="20000" required>{{ form.content }}</textarea>
+    <p class="muted small"><span id="char-count">0</span> / 20,000 characters</p>
+
+    <div class="actions">
+      <button class="btn" type="submit">Save entry</button>
+      <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

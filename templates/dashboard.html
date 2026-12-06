@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Diary{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Hello, {{ g.user.username }}</h1>
+    <p class="muted">A little space that's just yours.</p>
+  </div>
+  <a class="btn" href="{{ url_for('new_entry') }}">+ New entry</a>
+</section>
+
+<form method="get" class="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search your entries..." maxlength="100" aria-label="Search entries">
+  <button class="btn btn-ghost" type="submit">Search</button>
+  {% if q %}<a class="link-btn" href="{{ url_for('dashboard') }}">Clear</a>{% endif %}
+</form>
+
+{% if entries %}
+  <div class="cards">
+    {% for entry in entries %}
+      {# SECURITY TODO: Review output encoding for user-generated diary content. #}
+      <article class="card">
+        <p class="card-date">{{ entry.entry_date|prettydate }}</p>
+        <h2><a href="{{ url_for('view_entry', entry_id=entry.id) }}">{{ entry.title }}</a></h2>
+        <p class="excerpt">{{ entry.content[:180] }}{% if entry.content|length > 180 %}…{% endif %}</p>
+        <div class="card-actions">
+          <a href="{{ url_for('view_entry', entry_id=entry.id) }}">Read</a>
+          <a href="{{ url_for('edit_entry', entry_id=entry.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_entry', entry_id=entry.id) }}" class="inline" data-confirm="Delete this entry? This cannot be undone.">
+              <!-- Protects diary deletion against cross-site request forgery. -->
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="link-btn danger">Delete</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty notebook">
+    {% if q %}
+      <p>No entries match "{{ q }}".</p>
+    {% else %}
+      <p>Your diary is empty. Write your first entry whenever you're ready.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

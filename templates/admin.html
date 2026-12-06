@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Administrator dashboard</h1>
+    <p class="muted">Manage Dear Diary accounts. Diary contents stay private.</p>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">{{ stats.users }}</span>Users</div>
+  <div class="stat"><span class="stat-num">{{ stats.entries }}</span>Diary entries</div>
+  <div class="stat"><span class="stat-num">{{ stats.admins }}</span>Administrators</div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Entries</th><th>Joined</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge badge-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ 'Active' if u.is_active else 'Disabled' }}</td>
+        <td>{{ u.entry_count }}</td>
+        <td>{{ u.created_at[:10] }}</td>
+        <td class="row-actions">
+          {% if u.id != g.user.id %}
+            <form method="post" action="{{ url_for('admin_toggle_active', user_id=u.id) }}" class="inline">
+                <!-- Adds a CSRF token to protect this form against unauthorised cross-site requests. -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-btn">{{ 'Disable' if u.is_active else 'Enable' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_toggle_role', user_id=u.id) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-btn">{{ 'Make user' if u.role == 'admin' else 'Make admin' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" class="inline" data-confirm="Delete this user and all of their entries?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-btn danger">Delete</button>
+            </form>
+
+          {% else %}
+            <span class="muted small">You</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

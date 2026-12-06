@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="notebook hero-card">
+    <h1>Dear Diary</h1>
+    <p class="tagline">A little space that's just yours.</p>
+    <p>Write freely, look back fondly, and keep your thoughts private.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('register') }}">Start writing</a>
+      <a class="btn btn-ghost" href="{{ url_for('login') }}">Log in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

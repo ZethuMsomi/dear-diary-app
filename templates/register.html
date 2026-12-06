@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="notebook narrow">
+  <h1>Create your Dear Diary</h1>
+  <p class="muted">A little space that's just yours.</p>
+  <form method="post" novalidate>
+      <!-- Protects account registration against cross-site request forgery. -->
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" value="{{ form.get('username', '') }}" required minlength="3" maxlength="30" autocomplete="username">
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" required maxlength="254" autocomplete="email">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+
+    <label for="confirm_password">Confirm password</label>
+    <input id="confirm_password" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+
+    <button class="btn" type="submit">Sign up</button>
+  </form>
+  <p class="muted">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}
